@@ -15,8 +15,9 @@ and that the authors tested on an A800 80GB.
 Guessed (not stated on the card, please watch for these on first run):
 - **VRAM.** The card gives no figure. 3B in BF16 is about 7 GB of weights, so a
   24 GB GPU should handle single pages. Long multi-page jobs may need 48 GB.
-- **CUDA wheel.** The Dockerfile pulls torch from the `cu128` index. If the build says
-  it can't find `torch==2.13.0`, change `cu128` to `cu126` or `cu129`.
+- **CUDA.** torch 2.13.0 on PyPI is built for CUDA 13, so workers need a host
+  driver that supports CUDA 13. In the endpoint's advanced settings, limit
+  **CUDA versions** to 13.0 and newer.
 - **Return shape.** I assumed `infer` returns text and `infer_multi` returns
   `(text, num_tokens)`, per the card's examples. The handler handles both.
 - **`crop_mode`** on single pages: the argument name isn't documented. It's only

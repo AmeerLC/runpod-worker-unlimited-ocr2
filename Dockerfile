@@ -1,6 +1,8 @@
 # RunPod serverless worker for baidu/Unlimited-OCR-2 (Transformers path).
 # Ubuntu 22.04 ships Python 3.10, the version the model card tested with.
-FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
+# Plain Ubuntu is enough: the torch wheel from PyPI bundles its own CUDA 13
+# runtime libraries, and RunPod provides the GPU driver at run time.
+FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -16,10 +18,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# torch version is the one on the model card. GUESS: the cu128 wheel index;
-# if pip can't find torch==2.13.0 there, try cu126 or cu129.
+# torch version is the one on the model card. The PyPI wheel for 2.13.0 is the
+# CUDA 13 build (the cu128 index has no 2.13.0), so hosts need a CUDA 13 driver.
 RUN pip install --upgrade pip && \
-    pip install torch==2.13.0 torchvision --index-url https://download.pytorch.org/whl/cu128
+    pip install torch==2.13.0 torchvision
 
 COPY requirements.txt .
 RUN pip install -r requirements.txt hf_transfer
