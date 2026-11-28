@@ -18,10 +18,11 @@ Guessed (not stated on the card, please watch for these on first run):
 - **CUDA.** torch 2.13.0 on PyPI is built for CUDA 13, so workers need a host
   driver that supports CUDA 13. In the endpoint's advanced settings, limit
   **CUDA versions** to 13.0 and newer.
-- **Return shape.** I assumed `infer` returns text and `infer_multi` returns
-  `(text, num_tokens)`, per the card's examples. The handler handles both.
-- **`crop_mode`** on single pages: the argument name isn't documented. It's only
-  sent if you pass `crop_mode` in the input, so leave it out unless you want to test it.
+- **Return shape.** The card shows `infer` returning text and `infer_multi`
+  returning `(text, num_tokens)`. The handler also saves `result.md` and falls back
+  to it, so either way you get text.
+- **`crop_mode`** (checked in the model code): single pages are tiled by default;
+  pass `"crop_mode": false` to use one global view instead.
 
 ## Why not RunPod's ready-made SGLang worker?
 

@@ -76,11 +76,24 @@ def _save_as_png(data: bytes, path: str) -> None:
     img.convert("RGB").save(path, format="PNG")
 
 
-def _first_text(result):
-    # infer() returns text; infer_multi() returns (text, num_tokens).
-    if isinstance(result, (tuple, list)):
-        return result[0]
-    return result
+def _extract_text(result, out_dir):
+    """Normalise what infer()/infer_multi() return into a string.
+
+    The card shows infer() returning text and infer_multi() returning
+    (text, num_tokens). If neither gives a string, fall back to the
+    result.md file the model writes when save_results=True.
+    """
+    if isinstance(result, (tuple, list)) and result:
+        result = result[0]
+    if isinstance(result, dict):
+        result = result.get("text")
+    if isinstance(result, str) and result.strip():
+        return result
+    md = os.path.join(out_dir, "result.md")
+    if os.path.isfile(md):
+        with open(md, encoding="utf-8") as f:
+            return f.read()
+    return "" if result is None else str(result)
 
 
 def handler(job):
@@ -118,14 +131,13 @@ def handler(job):
             if len(paths) == 1:
                 kwargs = {}
                 if "crop_mode" in inp:
-                    # GUESS: the card says single-page infer() tiles by default;
-                    # the exact kwarg name is not documented. Remove if it errors.
+                    # infer() takes crop_mode (default None = tile a single page).
                     kwargs["crop_mode"] = bool(inp["crop_mode"])
                 result = model.infer(
                     tokenizer,
                     image_file=paths[0],
                     output_path=out_dir,
-                    save_results=False,
+                    save_results=True,
                     **kwargs,
                 )
             else:
@@ -133,10 +145,10 @@ def handler(job):
                     tokenizer,
                     image_files=paths,
                     output_path=out_dir,
-                    save_results=False,
+                    save_results=True,
                 )
 
-        return {"text": _first_text(result), "pages": len(paths)}
+        return {"text": _extract_text(result, out_dir), "pages": len(paths)}
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
         torch.cuda.empty_cache()

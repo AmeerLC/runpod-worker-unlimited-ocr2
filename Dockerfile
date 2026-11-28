@@ -11,8 +11,9 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HF_HUB_ENABLE_HF_TRANSFER=1 \
     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
+# build-essential: the model's Triton kernels are compiled with gcc at run time.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev git libgl1 libglib2.0-0 \
+        python3 python3-pip python3-dev build-essential git libgl1 libglib2.0-0 \
     && ln -sf /usr/bin/python3 /usr/bin/python \
     && rm -rf /var/lib/apt/lists/*
 
